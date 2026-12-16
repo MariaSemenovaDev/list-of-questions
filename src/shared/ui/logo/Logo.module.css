@@ -1,0 +1,9 @@
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-extrabold);
+    color: var(--color-text-primary);
+}

@@ -1,0 +1,36 @@
+.header {
+    background-color: var(--color-surface);
+}
+
+.content {
+    display: flex;
+    align-items: center;
+    min-height: 64px;
+    gap: 40px;
+}
+
+.menu {
+    display: flex;
+    gap: 24px;
+    list-style: none;
+}
+
+.actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-left: auto;
+}
+
+.header a {
+    text-decoration: none;
+    color: inherit;
+}
+
+.menu a {
+    transition: color 0.2s;
+}
+
+.menu a:hover {
+    color: var(--color-primary);
+}
