@@ -1,7 +1,10 @@
+import {QuestionsPage} from "@/pages/questions";
+
+
 function App() {
   return (
     <>
-      <h1>hi</h1>
+      <QuestionsPage/>
     </>
   )
 }
