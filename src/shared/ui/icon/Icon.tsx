@@ -8,7 +8,7 @@ type IconProps = {
 export const Icon = (
     {
         src,
-        size,
+        size = 24,
         alt,
         className
     }: IconProps) => {
