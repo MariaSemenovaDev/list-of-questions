@@ -1,3 +1,1 @@
-:root {
-  --font-family-sans: system-ui, -apple-system, blinkmacsystemfont, 'Segoe UI', sans-serif;
-}
+@import '@fontsource-variable/manrope';

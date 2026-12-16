@@ -1,7 +1,12 @@
+import {Container} from "@/shared/ui/container";
+
 export const Footer = () => {
     return (
         <footer>
-            футер
+            <Container>
+                футер
+            </Container>
+
         </footer>
     );
 };
