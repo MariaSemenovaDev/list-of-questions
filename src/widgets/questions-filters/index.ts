@@ -1,1 +1,1 @@
-export {}
+export { QuestionsFilters } from './ui/QuestionsFilters'
