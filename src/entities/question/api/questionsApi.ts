@@ -1,15 +1,18 @@
 import axios from 'axios'
 import type { QuestionsResponse } from '../model/types'
 
-export const getQuestions = async (
-    page: number,
+type GetQuestionsParams = {
+    page: number
     limit: number
+    titleOrDescription?: string
+}
+
+export const getQuestions = async (
+    params: GetQuestionsParams
 ): Promise<QuestionsResponse> => {
     const response = await axios.get<QuestionsResponse>(
         'https://api.yeatwork.ru/questions/public-questions',
-        {
-            params: { page, limit }
-        }
+        { params }
     )
 
     return response.data
