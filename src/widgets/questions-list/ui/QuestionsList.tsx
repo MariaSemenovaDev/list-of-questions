@@ -4,12 +4,16 @@ import {useEffect, useState} from "react";
 import {Pagination} from "@/shared/ui/pagination/Pagination.tsx";
 
 type QuestionsListProps = {
-    search: string;
+    search: string
+    specializationId: number | null
 }
 
 const QUESTIONS_PER_PAGE = 10
 
-export const QuestionsList = ({search}: QuestionsListProps) => {
+export const QuestionsList = ({
+                                  search,
+                                  specializationId
+                              }: QuestionsListProps) => {
 
     const [questions, setQuestions] = useState<Question[]>([]) // Когда сервер вернёт данные, мы запишем их в состояние
     const [isLoading, setIsLoading] = useState<boolean>(true)
@@ -30,7 +34,8 @@ export const QuestionsList = ({search}: QuestionsListProps) => {
                 const response = await getQuestions({
                     page,
                     limit: QUESTIONS_PER_PAGE,
-                    titleOrDescription: search
+                    titleOrDescription: search || undefined,
+                    specializationId: specializationId ?? undefined
                 })
                 setQuestions(response.data)
                 setTotal(response.total)
@@ -41,7 +46,7 @@ export const QuestionsList = ({search}: QuestionsListProps) => {
             }
         }
         fetchQuestions()
-    }, [page, search])
+    }, [page, search, specializationId])
 
     if (isLoading) {
         return <p>Загрузка вопросов...</p>
@@ -54,8 +59,12 @@ export const QuestionsList = ({search}: QuestionsListProps) => {
     return (
         <section className={styles.list}>
             <h1 className={styles.title}>
-                Вопросы React, JavaScript
+                Список вопросов
             </h1>
+
+            {questions.length === 0 && (
+                <p>По вашему запросу ничего не найдено</p>
+            )}
 
             <div className={styles.questions}>
                 {questions.map(question => (

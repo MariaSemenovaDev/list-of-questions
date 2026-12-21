@@ -11,6 +11,9 @@ export const QuestionsPage = () => {
 
     const [search, setSearch] = useState('')
     const debouncedSearch = useDebounce(search, 500)
+    const [specializationId, setSpecializationId] =
+        useState<number | null>(null)
+
 
     return (
         <div className={styles.page}>
@@ -18,11 +21,16 @@ export const QuestionsPage = () => {
             <main className={styles.main}>
                 <Container className={styles.content}>
                     <QuestionsList
-                        key={debouncedSearch}
-                        search={debouncedSearch} />
+                        key={`${debouncedSearch}-${specializationId}`}
+                        search={debouncedSearch}
+                        specializationId={specializationId}
+                    />
+
                     <QuestionsFilters
                         search={search}
                         onSearchChange={setSearch}
+                        specializationId={specializationId}
+                        onSpecializationChange={setSpecializationId}
                     />
                 </Container>
             </main>
