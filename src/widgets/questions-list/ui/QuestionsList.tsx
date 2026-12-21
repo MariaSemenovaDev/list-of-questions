@@ -1,6 +1,9 @@
 import styles from './QuestionsList.module.css'
 import {QuestionCard, type Question, getQuestions} from '@/entities/question'
 import {useEffect, useState} from "react";
+import {Pagination} from "@/shared/ui/pagination/Pagination.tsx";
+
+const QUESTIONS_PER_PAGE = 10
 
 export const QuestionsList = () => {
 
@@ -8,13 +11,21 @@ export const QuestionsList = () => {
     const [isLoading, setIsLoading] = useState<boolean>(true)
     const [error, setError] = useState<null | string>(null)
 
+    const [page, setPage] = useState(1)
+    const [total, setTotal] = useState(0)
+
+    const totalPages = Math.ceil(total / QUESTIONS_PER_PAGE)
 
     useEffect(() => {
         const fetchQuestions = async () =>{
 
+            setIsLoading(true)
+            setError(null)
+
             try {
-                const response = await getQuestions()
+                const response = await getQuestions(page, QUESTIONS_PER_PAGE)
                 setQuestions(response.data)
+                setTotal(response.total)
             } catch {
                 setError('Не удалось загрузить вопросы')
             } finally {
@@ -22,7 +33,7 @@ export const QuestionsList = () => {
             }
         }
         fetchQuestions()
-    }, [])
+    }, [page])
 
     if (isLoading) {
         return <p>Загрузка вопросов...</p>
@@ -46,6 +57,12 @@ export const QuestionsList = () => {
                     />
                 ))}
             </div>
+
+            <Pagination
+                page={page}
+                totalPages={totalPages}
+                onPageChange={setPage}
+            />
         </section>
     )
 }

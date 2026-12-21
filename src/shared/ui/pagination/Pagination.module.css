@@ -1,0 +1,75 @@
+.pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    margin-top: 24px;
+    padding-block: 16px;
+}
+
+.arrow,
+.page {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    background-color: transparent;
+    border: none;
+
+    font-family: inherit;
+    font-weight: var(--font-weight-medium);
+
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.arrow {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    padding: 0;
+
+    border-radius: 50%;
+}
+
+.arrow:hover:not(:disabled) {
+    background-color: var(--purple-100);
+}
+
+.arrow:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.arrowRight {
+    transform: rotate(180deg);
+}
+
+.page {
+    min-width: 24px;
+    height: 28px;
+    padding-inline: 4px;
+
+    border-radius: 2px;
+
+    color: var(--color-text-primary);
+    font-size: var(--font-size-sm);
+    line-height: 1.4;
+}
+
+.page:hover {
+    background-color: var(--purple-100);
+    color: var(--color-primary);
+}
+
+.page[aria-current='page'] {
+    background-color: var(--color-primary);
+    color: var(--color-surface);
+}
+
+.dots {
+    color: var(--color-text-primary);
+    font-size: var(--font-size-sm);
+    user-select: none;
+}
