@@ -5,6 +5,7 @@ type GetQuestionsParams = {
     page: number
     limit: number
     titleOrDescription?: string
+    specializationId?: number
 }
 
 export const getQuestions = async (
