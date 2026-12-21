@@ -3,9 +3,13 @@ import {QuestionCard, type Question, getQuestions} from '@/entities/question'
 import {useEffect, useState} from "react";
 import {Pagination} from "@/shared/ui/pagination/Pagination.tsx";
 
+type QuestionsListProps = {
+    search: string;
+}
+
 const QUESTIONS_PER_PAGE = 10
 
-export const QuestionsList = () => {
+export const QuestionsList = ({search}: QuestionsListProps) => {
 
     const [questions, setQuestions] = useState<Question[]>([]) // Когда сервер вернёт данные, мы запишем их в состояние
     const [isLoading, setIsLoading] = useState<boolean>(true)
@@ -17,13 +21,17 @@ export const QuestionsList = () => {
     const totalPages = Math.ceil(total / QUESTIONS_PER_PAGE)
 
     useEffect(() => {
-        const fetchQuestions = async () =>{
+        const fetchQuestions = async () => {
 
             setIsLoading(true)
             setError(null)
 
             try {
-                const response = await getQuestions(page, QUESTIONS_PER_PAGE)
+                const response = await getQuestions({
+                    page,
+                    limit: QUESTIONS_PER_PAGE,
+                    titleOrDescription: search
+                })
                 setQuestions(response.data)
                 setTotal(response.total)
             } catch {
@@ -33,7 +41,7 @@ export const QuestionsList = () => {
             }
         }
         fetchQuestions()
-    }, [page])
+    }, [page, search])
 
     if (isLoading) {
         return <p>Загрузка вопросов...</p>
