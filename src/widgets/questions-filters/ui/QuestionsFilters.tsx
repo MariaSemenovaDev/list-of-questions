@@ -1,49 +1,87 @@
+import { useState } from 'react'
+import { COMPLEXITY_RANGES } from '@/features/filter-questions'
 import { Icon } from '@/shared/ui/icon'
 import searchIcon from '@/shared/assets/icons/search.svg'
+import { useSkills } from '../model/useSkills'
+import { useSpecializations } from '../model/useSpecializations'
+import { FilterGroup } from './FilterGroup'
 import styles from './QuestionsFilters.module.css'
-import { useState, useEffect } from 'react'
-import { getSpecializations, type Specialization } from '@/entities/specialization'
 
 type QuestionsFiltersProps = {
     search: string
     onSearchChange: (search: string) => void
     specializationId: number | null
     onSpecializationChange: (id: number | null) => void
+    selectedSkills: number[]
+    onSkillsChange: (skills: number[]) => void
+    selectedComplexity: number[]
+    onComplexityChange: (complexity: number[]) => void
+    selectedRates: number[]
+    onRatesChange: (rates: number[]) => void
+    onReset: () => void
+}
+
+const toggleValue = (values: number[], value: number) => {
+    return values.includes(value)
+        ? values.filter(item => item !== value)
+        : [...values, value]
 }
 
 export const QuestionsFilters = ({
                                      search,
                                      onSearchChange,
                                      specializationId,
-                                     onSpecializationChange
+                                     onSpecializationChange,
+                                     selectedSkills,
+                                     onSkillsChange,
+                                     selectedComplexity,
+                                     onComplexityChange,
+                                     selectedRates,
+                                     onRatesChange,
+                                     onReset,
                                  }: QuestionsFiltersProps) => {
+    const [isSpecializationsExpanded, setIsSpecializationsExpanded] =
+        useState(false)
+    const [failedSkillImageIds, setFailedSkillImageIds] = useState<number[]>([])
 
-    const [specializations, setSpecializations]	= useState<Specialization[]>([])
-    const [isLoading, setIsLoading]	= useState<boolean>(true)
-    const [error, setError]	= useState<string | null>(null)
-    const [isExpanded, setIsExpanded] = useState(false)
+    const {
+        specializations,
+        isLoading: isSpecializationsLoading,
+        error: specializationsError,
+    } = useSpecializations()
 
-    useEffect(() => {
-        const fetchSpecializations = async () => {
-            try {
-                const response = await getSpecializations()
-                setSpecializations(response.data)
-            } catch {
-                setError('Не удалось загрузить специализации')
-            } finally {
-                setIsLoading(false)
-            }
-        }
+    const {
+        skills,
+        total: skillsTotal,
+        isLoading: isSkillsLoading,
+        error: skillsError,
+        isExpanded: isSkillsExpanded,
+        toggleExpanded: toggleSkillsExpanded,
+    } = useSkills(specializationId)
 
-        fetchSpecializations()
-    }, [])
-
-
-    const visibleSpecializations = isExpanded
+    const visibleSpecializations = isSpecializationsExpanded
         ? specializations
         : specializations.filter(
             (item, index) => index < 5 || item.id === specializationId
         )
+
+    const visibleSkills = isSkillsExpanded
+        ? skills
+        : skills.filter(
+            (skill, index) => index < 6 || selectedSkills.includes(skill.id)
+        )
+
+    const handleComplexityChange = (values: readonly number[]) => {
+        const isSelected = values.every(value =>
+            selectedComplexity.includes(value)
+        )
+
+        onComplexityChange(
+            isSelected
+                ? selectedComplexity.filter(value => !values.includes(value))
+                : [...new Set([...selectedComplexity, ...values])]
+        )
+    }
 
     return (
         <aside className={styles.filters}>
@@ -60,17 +98,15 @@ export const QuestionsFilters = ({
                     className={styles.input}
                     placeholder="Введите запрос..."
                     value={search}
-                    onChange={(event) => onSearchChange(event.target.value)}
+                    onChange={event => onSearchChange(event.target.value)}
                     aria-label="Поиск вопросов"
                 />
             </div>
 
-            <div className={styles.group}>
-                <h3 className={styles.title}>Специализация</h3>
+            <FilterGroup title="Специализация">
+                {isSpecializationsLoading && <p>Загрузка...</p>}
 
-                {isLoading && <p>Загрузка...</p>}
-
-                {error && <p>{error}</p>}
+                {specializationsError && <p>{specializationsError}</p>}
 
                 <div className={styles.options}>
                     {visibleSpecializations.map(specialization => (
@@ -78,7 +114,9 @@ export const QuestionsFilters = ({
                             key={specialization.id}
                             type="button"
                             className={styles.option}
-                            aria-pressed={specializationId === specialization.id}
+                            aria-pressed={
+                                specializationId === specialization.id
+                            }
                             onClick={() =>
                                 onSpecializationChange(
                                     specializationId === specialization.id
@@ -96,15 +134,118 @@ export const QuestionsFilters = ({
                     <button
                         type="button"
                         className={styles.showMore}
-                        onClick={() => setIsExpanded(prev => !prev)}
-                        aria-expanded={isExpanded}
+                        onClick={() =>
+                            setIsSpecializationsExpanded(prev => !prev)
+                        }
+                        aria-expanded={isSpecializationsExpanded}
                     >
-                        {isExpanded ? 'Скрыть' : 'Посмотреть все'}
+                        {isSpecializationsExpanded
+                            ? 'Скрыть'
+                            : 'Посмотреть все'}
                     </button>
                 )}
+            </FilterGroup>
 
-            </div>
+            <FilterGroup title="Навыки">
+                {isSkillsLoading && <p>Загрузка...</p>}
 
+                {skillsError && <p>{skillsError}</p>}
+
+                {!isSkillsLoading && !skillsError && skills.length === 0 && (
+                    <p>Навыки не найдены</p>
+                )}
+
+                <div className={styles.options}>
+                    {visibleSkills.map(skill => (
+                        <button
+                            key={skill.id}
+                            type="button"
+                            className={styles.option}
+                            aria-pressed={selectedSkills.includes(skill.id)}
+                            onClick={() =>
+                                onSkillsChange(
+                                    toggleValue(selectedSkills, skill.id)
+                                )
+                            }
+                        >
+                            {skill.imageSrc && !failedSkillImageIds.includes(skill.id) && (
+                                <Icon
+                                    src={skill.imageSrc}
+                                    size={24}
+                                    alt=""
+                                    onError={event => {
+                                        event.currentTarget.style.display = 'none'
+                                        setFailedSkillImageIds(previous =>
+                                            previous.includes(skill.id)
+                                                ? previous
+                                                : [...previous, skill.id]
+                                        )
+                                    }}
+                                />
+                            )}
+
+                            {skill.title}
+                        </button>
+                    ))}
+                </div>
+
+                {skillsTotal > 6 && (
+                    <button
+                        type="button"
+                        className={styles.showMore}
+                        onClick={toggleSkillsExpanded}
+                        aria-expanded={isSkillsExpanded}
+                    >
+                        {isSkillsExpanded ? 'Скрыть' : 'Посмотреть все'}
+                    </button>
+                )}
+            </FilterGroup>
+
+            <FilterGroup title="Уровень сложности">
+                <div className={styles.options}>
+                    {COMPLEXITY_RANGES.map(range => (
+                        <button
+                            key={range.label}
+                            type="button"
+                            className={styles.option}
+                            aria-pressed={range.values.every(value =>
+                                selectedComplexity.includes(value)
+                            )}
+                            onClick={() =>
+                                handleComplexityChange(range.values)
+                            }
+                        >
+                            {range.label}
+                        </button>
+                    ))}
+                </div>
+            </FilterGroup>
+
+            <FilterGroup title="Рейтинг">
+                <div className={styles.options}>
+                    {[1, 2, 3, 4, 5].map(rate => (
+                        <button
+                            key={rate}
+                            type="button"
+                            className={styles.option}
+                            aria-pressed={selectedRates.includes(rate)}
+                            onClick={() =>
+                                onRatesChange(toggleValue(selectedRates, rate))
+                            }
+                        >
+                            {rate}
+                        </button>
+                    ))}
+                </div>
+            </FilterGroup>
+
+            <button
+                type="button"
+                className={styles.reset}
+                onClick={onReset}
+            >
+                Сбросить фильтры
+            </button>
         </aside>
     )
 }
