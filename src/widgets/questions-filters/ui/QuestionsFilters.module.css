@@ -74,6 +74,9 @@
 }
 
 .option {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     padding: 8px 12px;
 
     background-color: var(--color-surface);
@@ -113,5 +116,18 @@
 }
 
 .showMore:hover {
+    color: var(--color-primary-hover);
+}
+
+.reset {
+    align-self: flex-start;
+    padding: 0;
+    color: var(--color-primary);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    text-decoration: underline;
+}
+
+.reset:hover {
     color: var(--color-primary-hover);
 }

@@ -3,10 +3,10 @@ export type Question = {
     title: string
     rate?: number
     complexity?: number
-    imageSrc?: string
+    imageSrc?: string | null
     shortAnswer?: string
     longAnswer?: string
-    code?: string
+    code?: string | null
 }
 
 export type QuestionsResponse = {
